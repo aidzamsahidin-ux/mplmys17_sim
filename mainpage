@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPL Simulator Pro</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #374151; border-radius: 20px; }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin { animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-950 text-gray-100 font-sans p-4 md:p-8 selection:bg-teal-500/30">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Navigation Header -->
+        <header class="flex flex-col md:flex-row items-center justify-between mb-10 pb-6 border-b border-gray-800 gap-4 md:gap-0">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-pink-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                    <i data-lucide="trophy" class="text-white w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-pink-500">
+                        MPL Simulator Pro
+                    </h1>
+                    <p class="text-xs text-gray-500 font-mono tracking-widest uppercase mt-1 flex items-center gap-2">
+                        Interactive Season 17 Engine 
+                        <span id="syncMessage" class="hidden text-[10px] px-2 py-0.5 rounded border"></span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="flex bg-gray-900 rounded-xl p-1 border border-gray-800 shadow-xl">
+                <button onclick="setActiveTab('simulator')" id="tab-simulator" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm">
+                    <i data-lucide="gamepad-2" class="w-4 h-4"></i> Live Board
+                </button>
+                <button onclick="setActiveTab('chances')" id="tab-chances" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white">
+                    <i data-lucide="pie-chart" class="w-4 h-4"></i> Projections
+                </button>
+            </div>
+        </header>
+        
+        <!-- View: Simulator -->
+        <div id="view-simulator" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Live Standings -->
+            <div class="lg:col-span-7">
+                <div class="bg-gray-900/80 backdrop-blur-md border border-gray-800 rounded-3xl p-6 md:p-8 shadow-2xl h-full">
+                    <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+                        <i data-lucide="list-ordered" class="w-6 h-6 text-teal-400"></i> Dynamic Standings
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-gray-950 text-gray-400 uppercase font-bold text-xs tracking-wider">
+                                <tr>
+                                    <th class="p-4 rounded-tl-xl">Team</th>
+                                    <th class="p-4 text-center">Pts</th>
+                                    <th class="p-4 text-center">W-L</th>
+                                    <th class="p-4 text-center">Diff</th>
+                                    <th class="p-4 rounded-tr-xl text-right">Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody id="standings-body" class="divide-y divide-gray-800/50 font-medium">
+                                <!-- Standings injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-6 text-xs text-gray-500 uppercase tracking-widest text-center">
+                        Top 6 Advance to Playoffs • Standings calculate automatically
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Fixtures Editor -->
+            <div class="lg:col-span-5">
+                <div class="bg-gray-900/80 backdrop-blur-md border border-gray-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden h-full flex flex-col">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-teal-500 to-pink-500"></div>
+                    
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-3">
+                            <i data-lucide="calendar" class="w-6 h-6 text-pink-400"></i> Fixtures Editor
+                        </h2>
+                        
+                        <!-- Week Filter -->
+                        <div class="relative">
+                            <select id="week-filter" onchange="changeWeek(this.value)" class="appearance-none bg-gray-950 border border-gray-700 text-teal-400 font-bold text-sm py-2 pl-4 pr-10 rounded-xl focus:outline-none focus:border-teal-500 shadow-inner cursor-pointer">
+                                <option value="1">Week 1</option>
+                                <option value="2">Week 2</option>
+                                <option value="3">Week 3</option>
+                                <option value="4">Week 4</option>
+                                <option value="5">Week 5</option>
+                                <option value="6" selected>Week 6</option>
+                                <option value="7">Week 7</option>
+                                <option value="8">Week 8</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="absolute right-3 top-2.5 w-4 h-4 text-gray-400 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Fixtures List -->
+                    <div id="fixtures-list" class="space-y-3 flex-1 overflow-y-auto custom-scrollbar pr-2">
+                        <!-- Fixtures injected via JS -->
+                    </div>
+                    
+                    <div class="mt-6 flex flex-col gap-4">
+                        <div class="flex justify-center flex-wrap gap-2">
+                            <button onclick="clearAllFixtures()" title="Clear all scores to TBD" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-pink-900/40 text-gray-300 hover:text-pink-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-pink-500/50">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> Clear
+                            </button>
+                            <button onclick="resetToRealData()" title="Restore real-world historical data" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-teal-900/40 text-gray-300 hover:text-teal-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-teal-500/50">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Default
+                            </button>
+                            <button id="sync-btn" onclick="syncFromGoogleSheet()" title="Sync Live Sheet" class="flex items-center gap-2 px-4 py-2 bg-blue-900/40 hover:bg-blue-800/60 text-blue-300 hover:text-blue-200 rounded-xl text-xs font-bold transition-colors border border-blue-700/50 hover:border-blue-500 disabled:opacity-50">
+                                <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i> Sync Live
+                            </button>
+                            <button onclick="exportToCSV()" title="Download CSV" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95">
+                                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Projections -->
+        <div id="view-chances" class="hidden max-w-5xl mx-auto animate-fade-in">
+            <div class="bg-gray-900/80 backdrop-blur-md border border-gray-800 rounded-3xl p-6 md:p-8 shadow-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 border-b border-gray-800/50 pb-6">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center gap-3">
+                            <i data-lucide="pie-chart" class="w-7 h-7 text-pink-400"></i> Chance Projections
+                        </h2>
+                        <p class="text-gray-400 mt-2 text-sm">Simulates the remainder of the season 5,000 times using current Elo ratings.</p>
+                    </div>
+                    <button id="run-sim-btn" onclick="runSimulations()" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white font-black uppercase tracking-wider shadow-lg shadow-pink-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                        <span id="run-sim-text">Run Simulation</span>
+                    </button>
+                </div>
+
+                <div id="projections-container">
+                    <div class="text-center py-20 text-gray-500">
+                        <i data-lucide="pie-chart" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                        <p class="text-xl">Projections not calculated yet.</p>
+                        <p class="text-sm mt-2">Click "Run Simulation" to generate probabilities based on current fixtures.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA CONSTANTS ---
+        const INITIAL_BASE_TEAMS = [
+            { id: "SRG", name: "Selangor Red Giants", baseRating: 1200 },
+            { id: "REY", name: "Team Rey", baseRating: 1100 },
+            { id: "iG", name: "Invictus Gaming", baseRating: 1050 },
+            { id: "VMS", name: "Team Vamos", baseRating: 1000 },
+            { id: "RRQT", name: "RRQ Tora", baseRating: 950 },
+            { id: "BTRM", name: "Bigetron MY by VIT", baseRating: 900 },
+            { id: "AC", name: "AC Esports", baseRating: 850 },
+            { id: "FL", name: "Team Flash", baseRating: 800 }
+        ];
+
+        const INITIAL_FIXTURES = [
+            { id: 1, week: 1, a: 'SRG', b: 'VMS', sA: 2, sB: 0 },
+            { id: 2, week: 1, a: 'RRQT', b: 'REY', sA: 2, sB: 0 },
+            { id: 3, week: 1, a: 'iG', b: 'BTRM', sA: 2, sB: 0 },
+            { id: 4, week: 1, a: 'AC', b: 'FL', sA: 1, sB: 2 },
+            { id: 5, week: 1, a: 'REY', b: 'SRG', sA: 1, sB: 2 },
+            { id: 6, week: 1, a: 'AC', b: 'BTRM', sA: 2, sB: 1 },
+            { id: 7, week: 1, a: 'RRQT', b: 'FL', sA: 2, sB: 0 },
+            { id: 8, week: 2, a: 'iG', b: 'RRQT', sA: 1, sB: 2 },
+            { id: 9, week: 2, a: 'SRG', b: 'BTRM', sA: 2, sB: 0 },
+            { id: 10, week: 2, a: 'REY', b: 'FL', sA: 2, sB: 1 },
+            { id: 11, week: 2, a: 'iG', b: 'VMS', sA: 2, sB: 1 },
+            { id: 12, week: 2, a: 'RRQT', b: 'AC', sA: 2, sB: 1 },
+            { id: 13, week: 2, a: 'SRG', b: 'FL', sA: 2, sB: 0 },
+            { id: 14, week: 2, a: 'AC', b: 'VMS', sA: 0, sB: 2 },
+            { id: 15, week: 3, a: 'FL', b: 'BTRM', sA: 1, sB: 2 },
+            { id: 16, week: 3, a: 'VMS', b: 'RRQT', sA: 2, sB: 0 },
+            { id: 17, week: 3, a: 'BTRM', b: 'REY', sA: 0, sB: 2 },
+            { id: 18, week: 3, a: 'AC', b: 'iG', sA: 0, sB: 2 },
+            { id: 19, week: 3, a: 'RRQT', b: 'SRG', sA: 0, sB: 2 },
+            { id: 20, week: 3, a: 'REY', b: 'iG', sA: 2, sB: 1 },
+            { id: 21, week: 3, a: 'FL', b: 'VMS', sA: 0, sB: 2 },
+            { id: 22, week: 4, a: 'BTRM', b: 'VMS', sA: 1, sB: 2 },
+            { id: 23, week: 4, a: 'SRG', b: 'AC', sA: 2, sB: 0 },
+            { id: 24, week: 4, a: 'iG', b: 'SRG', sA: 1, sB: 2 },
+            { id: 25, week: 4, a: 'VMS', b: 'REY', sA: 0, sB: 2 },
+            { id: 26, week: 4, a: 'BTRM', b: 'RRQT', sA: 2, sB: 0 },
+            { id: 27, week: 4, a: 'REY', b: 'AC', sA: 2, sB: 1 },
+            { id: 28, week: 4, a: 'FL', b: 'iG', sA: 0, sB: 2 },
+            { id: 29, week: 5, a: 'FL', b: 'AC', sA: 0, sB: 2 },
+            { id: 30, week: 5, a: 'VMS', b: 'iG', sA: 1, sB: 2 },
+            { id: 31, week: 5, a: 'VMS', b: 'BTRM', sA: 0, sB: 2 },
+            { id: 32, week: 5, a: 'FL', b: 'REY', sA: 0, sB: 2 },
+            { id: 33, week: 5, a: 'SRG', b: 'RRQT', sA: 2, sB: 0 },
+            { id: 34, week: 5, a: 'AC', b: 'REY', sA: 0, sB: 2 },
+            { id: 35, week: 5, a: 'SRG', b: 'iG', sA: 2, sB: 0 },
+            { id: 36, week: 6, a: 'REY', b: 'VMS', sA: null, sB: null },
+            { id: 37, week: 6, a: 'RRQT', b: 'BTRM', sA: null, sB: null },
+            { id: 38, week: 6, a: 'iG', b: 'FL', sA: null, sB: null },
+            { id: 39, week: 6, a: 'RRQT', b: 'VMS', sA: null, sB: null },
+            { id: 40, week: 6, a: 'AC', b: 'SRG', sA: null, sB: null },
+            { id: 41, week: 6, a: 'iG', b: 'AC', sA: null, sB: null },
+            { id: 42, week: 6, a: 'BTRM', b: 'SRG', sA: null, sB: null },
+            { id: 43, week: 7, a: 'FL', b: 'SRG', sA: null, sB: null },
+            { id: 44, week: 7, a: 'BTRM', b: 'AC', sA: null, sB: null },
+            { id: 45, week: 7, a: 'iG', b: 'REY', sA: null, sB: null },
+            { id: 46, week: 7, a: 'FL', b: 'RRQT', sA: null, sB: null },
+            { id: 47, week: 7, a: 'VMS', b: 'SRG', sA: null, sB: null },
+            { id: 48, week: 7, a: 'REY', b: 'BTRM', sA: null, sB: null },
+            { id: 49, week: 7, a: 'RRQT', b: 'iG', sA: null, sB: null },
+            { id: 50, week: 8, a: 'BTRM', b: 'FL', sA: null, sB: null },
+            { id: 51, week: 8, a: 'REY', b: 'RRQT', sA: null, sB: null },
+            { id: 52, week: 8, a: 'VMS', b: 'AC', sA: null, sB: null },
+            { id: 53, week: 8, a: 'SRG', b: 'REY', sA: null, sB: null },
+            { id: 54, week: 8, a: 'BTRM', b: 'iG', sA: null, sB: null },
+            { id: 55, week: 8, a: 'VMS', b: 'FL', sA: null, sB: null },
+            { id: 56, week: 8, a: 'AC', b: 'RRQT', sA: null, sB: null }
+        ];
+
+        const SCORE_OPTIONS = [
+            { label: "TBD", valA: null, valB: null },
+            { label: "2 - 0", valA: 2, valB: 0 },
+            { label: "2 - 1", valA: 2, valB: 1 },
+            { label: "1 - 2", valA: 1, valB: 2 },
+            { label: "0 - 2", valA: 0, valB: 2 }
+        ];
+
+        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1mB5vh5UxmxY7ejkbMLt2VKj55ow7k1q655ItKrZWhVfb_B4S7xbO8SOpqNJNN3IZ-yr7rsPrrWO2/pub?gid=1825728582&single=true&output=csv";
+
+        // --- APP STATE ---
+        let state = {
+            activeTab: 'simulator',
+            fixtures: JSON.parse(JSON.stringify(INITIAL_FIXTURES)),
+            activeWeek: 6,
+            projections: null,
+            computedStandings: []
+        };
+
+        // --- INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            syncFromGoogleSheet();
+        });
+
+        // --- CORE LOGIC ---
+        function computeStandings() {
+            let teamsState = INITIAL_BASE_TEAMS.map(t => ({
+                ...t, rating: t.baseRating, points: 0, won: 0, lost: 0, streak: 0, matchesPlayed: 0
+            }));
+
+            const updateElo = (teamA, teamB, aWins) => {
+                let probA = 1 / (1 + Math.pow(10, (teamB.rating - teamA.rating) / 400));
+                if (teamA.streak >= 3) probA += 0.05;
+                if (teamB.streak >= 3) probA -= 0.05;
+                probA = Math.max(0.01, Math.min(0.99, probA));
+                
+                const k = 32;
+                teamA.rating += k * ((aWins ? 1 : 0) - probA);
+                teamB.rating += k * ((aWins ? 0 : 1) - (1 - probA));
+            };
+
+            state.fixtures.forEach(match => {
+                if (match.sA !== null && match.sB !== null) {
+                    let tA = teamsState.find(t => t.id === match.a);
+                    let tB = teamsState.find(t => t.id === match.b);
+
+                    tA.won += match.sA;
+                    tA.lost += match.sB;
+                    tB.won += match.sB;
+                    tB.lost += match.sA;
+                    tA.matchesPlayed += 1;
+                    tB.matchesPlayed += 1;
+
+                    for (let i = 0; i < match.sA; i++) updateElo(tA, tB, true);
+                    for (let i = 0; i < match.sB; i++) updateElo(tA, tB, false);
+
+                    if (match.sA === 2) {
+                        tA.points += 1;
+                        tA.streak += 1;
+                        tB.streak = 0;
+                    } else if (match.sB === 2) {
+                        tB.points += 1;
+                        tB.streak += 1;
+                        tA.streak = 0;
+                    }
+                }
+            });
+
+            teamsState.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                const diffA = a.won - a.lost;
+                const diffB = b.won - b.lost;
+                return diffB - diffA;
+            });
+
+            state.computedStandings = teamsState;
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderAll() {
+            computeStandings();
+            renderStandings();
+            renderFixtures();
+            if (state.activeTab === 'chances') {
+                renderProjections();
+            }
+            lucide.createIcons();
+        }
+
+        function renderStandings() {
+            const tbody = document.getElementById('standings-body');
+            tbody.innerHTML = '';
+
+            state.computedStandings.forEach((team, idx) => {
+                const diff = team.won - team.lost;
+                const diffClass = diff > 0 ? 'bg-teal-500/10 text-teal-400' : diff < 0 ? 'bg-pink-500/10 text-pink-400' : 'bg-gray-800 text-gray-400';
+                const diffStr = diff > 0 ? `+${diff}` : diff;
+                
+                const rankClass = idx < 6 ? 'text-teal-500' : 'text-gray-600';
+                
+                let streakHtml = '';
+                if (team.streak >= 3) {
+                    streakHtml = `<span class="bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ml-2 shadow-sm shadow-orange-500/10">🔥 ${team.streak} W</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-800/40 transition-colors group">
+                        <td class="p-4 flex items-center gap-3">
+                            <span class="w-6 text-center font-bold ${rankClass}">${idx + 1}</span>
+                            <span class="text-gray-100 text-base">${team.name}</span>
+                            ${streakHtml}
+                        </td>
+                        <td class="p-4 text-center text-lg font-black text-teal-400">${team.points}</td>
+                        <td class="p-4 text-center text-gray-400">${team.won}-${team.lost}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2 py-1 rounded-md text-xs font-bold ${diffClass}">${diffStr}</span>
+                        </td>
+                        <td class="p-4 text-right text-gray-300 font-mono">${Math.round(team.rating)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderFixtures() {
+            const container = document.getElementById('fixtures-list');
+            container.innerHTML = '';
+            
+            const weekFixtures = state.fixtures.filter(f => f.week === state.activeWeek);
+
+            weekFixtures.forEach(fixture => {
+                const teamA = INITIAL_BASE_TEAMS.find(t => t.id === fixture.a).name;
+                const teamB = INITIAL_BASE_TEAMS.find(t => t.id === fixture.b).name;
+                const tbd = fixture.sA === null;
+                const aWins = fixture.sA === 2;
+                const bWins = fixture.sB === 2;
+                
+                let scoreLabel = tbd ? "TBD" : `${fixture.sA} - ${fixture.sB}`;
+                
+                let optionsHtml = SCORE_OPTIONS.map(opt => `
+                    <option value="${opt.label}" ${scoreLabel === opt.label ? 'selected' : ''} class="bg-gray-900 text-white">
+                        ${opt.label}
+                    </option>
+                `).join('');
+
+                const selectClass = tbd 
+                    ? 'bg-gray-800/50 text-gray-400 border-gray-700 hover:border-gray-600' 
+                    : 'bg-gradient-to-r from-teal-500/10 to-pink-500/10 text-white border-gray-600 shadow-inner';
+
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-4 rounded-2xl border transition-all ${tbd ? 'bg-gray-950/50 border-gray-800' : 'bg-gray-900 border-gray-700 shadow-md'} mb-3">
+                        <div class="flex-1 font-bold text-sm ${aWins ? 'text-teal-400' : tbd ? 'text-gray-300' : 'text-gray-500'}">${teamA}</div>
+                        <div class="mx-4 relative">
+                            <select onchange="handleScoreChange(${fixture.id}, this.value)" class="appearance-none font-black text-center text-sm py-2 px-4 rounded-xl border focus:outline-none cursor-pointer transition-colors w-24 ${selectClass}">
+                                ${optionsHtml}
+                            </select>
+                        </div>
+                        <div class="flex-1 text-right font-bold text-sm ${bWins ? 'text-pink-400' : tbd ? 'text-gray-300' : 'text-gray-500'}">${teamB}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderProjections() {
+            const container = document.getElementById('projections-container');
+            
+            if (!state.projections) {
+                container.innerHTML = `
+                    <div class="text-center py-20 text-gray-500">
+                        <i data-lucide="pie-chart" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                        <p class="text-xl">Projections not calculated yet.</p>
+                        <p class="text-sm mt-2">Click "Run Simulation" to generate probabilities based on current fixtures.</p>
+                    </div>
+                `;
+            } else {
+                let rowsHtml = state.computedStandings.map((team, idx) => {
+                    const proj = state.projections[team.id];
+                    const rankClass = idx < 6 ? 'text-teal-500' : 'text-gray-600';
+                    return `
+                        <tr class="hover:bg-gray-800/40 transition-colors group">
+                            <td class="p-4 flex items-center gap-3">
+                                <span class="w-6 text-center font-bold ${rankClass}">${idx + 1}</span>
+                                <span class="text-gray-100 text-base">${team.name}</span>
+                            </td>
+                            <td class="p-4 text-center font-mono text-lg text-teal-400">${proj.champ}%</td>
+                            <td class="p-4 text-center font-mono text-lg text-blue-400">${proj.upper}%</td>
+                            <td class="p-4 text-center font-mono text-lg text-yellow-400">${proj.playoff}%</td>
+                            <td class="p-4 text-center font-mono text-lg text-pink-400">${proj.elim}%</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-gray-950 text-gray-400 uppercase font-bold text-xs tracking-wider">
+                                <tr>
+                                    <th class="p-4 rounded-tl-xl">Team</th>
+                                    <th class="p-4 text-center text-teal-400/70">RS Champ (1st)</th>
+                                    <th class="p-4 text-center text-blue-400/70">Upper Bracket (1-2)</th>
+                                    <th class="p-4 text-center text-yellow-400/70">Playoffs (1-6)</th>
+                                    <th class="p-4 rounded-tr-xl text-center text-pink-400/70">Eliminated (7-8)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800/50 font-medium">
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        // --- INTERACTION LOGIC ---
+        function setActiveTab(tab) {
+            state.activeTab = tab;
+            
+            // Toggle Views
+            document.getElementById('view-simulator').classList.toggle('hidden', tab !== 'simulator');
+            document.getElementById('view-chances').classList.toggle('hidden', tab !== 'chances');
+            
+            // Toggle Tab styling
+            const btnSim = document.getElementById('tab-simulator');
+            const btnChances = document.getElementById('tab-chances');
+            
+            if (tab === 'simulator') {
+                btnSim.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm";
+                btnChances.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white";
+            } else {
+                btnChances.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-pink-400 shadow-sm";
+                btnSim.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white";
+                renderProjections(); // Ensure it renders when switched
+            }
+        }
+
+        function changeWeek(week) {
+            state.activeWeek = parseInt(week);
+            renderFixtures();
+            lucide.createIcons();
+        }
+
+        function handleScoreChange(id, scoreStr) {
+            const opt = SCORE_OPTIONS.find(o => o.label === scoreStr);
+            const fixture = state.fixtures.find(f => f.id === id);
+            if (fixture) {
+                fixture.sA = opt.valA;
+                fixture.sB = opt.valB;
+                renderAll();
+            }
+        }
+
+        function clearAllFixtures() {
+            state.fixtures.forEach(f => {
+                f.sA = null;
+                f.sB = null;
+            });
+            renderAll();
+        }
+
+        function resetToRealData() {
+            state.fixtures = JSON.parse(JSON.stringify(INITIAL_FIXTURES));
+            renderAll();
+        }
+
+        function exportToCSV() {
+            const headers = ["Week", "Team A", "Team B", "Score A", "Score B", "Status"];
+            const rows = state.fixtures.map(f => {
+                const teamA = INITIAL_BASE_TEAMS.find(t => t.id === f.a).name;
+                const teamB = INITIAL_BASE_TEAMS.find(t => t.id === f.b).name;
+                const scoreA = f.sA !== null ? f.sA : "";
+                const scoreB = f.sB !== null ? f.sB : "";
+                
+                let status = "TBD";
+                if (f.sA === 2) status = `${teamA} Win`;
+                else if (f.sB === 2) status = `${teamB} Win`;
+
+                return `"${f.week}","${teamA}","${teamB}","${scoreA}","${scoreB}","${status}"`;
+            });
+
+            const csvContent = [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "mpl_my_s17_fixtures.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showSyncMessage(text, isError = false) {
+            const msgEl = document.getElementById('syncMessage');
+            msgEl.textContent = text;
+            msgEl.className = `text-[10px] px-2 py-0.5 rounded border ${isError ? 'bg-red-500/10 text-red-400 border-red-500/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`;
+            msgEl.classList.remove('hidden');
+            
+            if (text !== "Fetching...") {
+                setTimeout(() => msgEl.classList.add('hidden'), 3000);
+            }
+        }
+
+        async function syncFromGoogleSheet() {
+            const btn = document.getElementById('sync-btn');
+            const icon = document.getElementById('sync-icon');
+            
+            btn.disabled = true;
+            icon.classList.add('animate-spin');
+            showSyncMessage("Fetching...");
+            
+            try {
+                let csvText = "";
+                
+                // 1. Try Direct Fetch First
+                // I have removed the specific headers that block local requests and added a cache buster.
+                const cacheBuster = `&_nocache=${new Date().getTime()}`;
+                const directUrl = GOOGLE_SHEET_CSV_URL + cacheBuster;
+                
+                try {
+                    const response = await fetch(directUrl, { cache: 'no-store' });
+                    if (!response.ok) throw new Error("Direct response not OK");
+                    csvText = await response.text();
+                } catch (directError) {
+                    console.warn("Direct fetch blocked (usually due to CORS in a local file). Switching to fallback proxy...", directError);
+                    
+                    // 2. Fallback Fetch using CORS proxy
+                    // This guarantees that opening the file locally without a server still successfully pulls the data.
+                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
+                    const proxyResponse = await fetch(proxyUrl, { cache: 'no-store' });
+                    
+                    if (!proxyResponse.ok) throw new Error("Proxy fetch failed");
+                    csvText = await proxyResponse.text();
+                }
+
+                // 3. Process the Data
+                const lines = csvText.split(/\r?\n/);
+                
+                lines.forEach((line, index) => {
+                    if (index === 0) return; // Skip headers
+                    const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                    
+                    if (cols.length >= 5) {
+                        const week = parseInt(cols[0], 10);
+                        const teamAName = cols[1];
+                        const teamBName = cols[2];
+                        const sAStr = cols[3];
+                        const sBStr = cols[4];
+                        
+                        const teamAObj = INITIAL_BASE_TEAMS.find(t => t.name === teamAName || t.id === teamAName);
+                        const teamBObj = INITIAL_BASE_TEAMS.find(t => t.name === teamBName || t.id === teamBName);
+                        
+                        if (teamAObj && teamBObj) {
+                            const fixture = state.fixtures.find(f => f.week === week && f.a === teamAObj.id && f.b === teamBObj.id);
+                            if (fixture) {
+                                fixture.sA = (sAStr === "" || isNaN(parseInt(sAStr))) ? null : parseInt(sAStr, 10);
+                                fixture.sB = (sBStr === "" || isNaN(parseInt(sBStr))) ? null : parseInt(sBStr, 10);
+                            }
+                        }
+                    }
+                });
+                
+                renderAll();
+                showSyncMessage("Sync Successful!");
+            } catch (error) {
+                console.error("Google Sheet Sync Error:", error);
+                showSyncMessage("Sync Failed (Check Console)", true);
+            } finally {
+                btn.disabled = false;
+                icon.classList.remove('animate-spin');
+            }
+        }
+
+        function runSimulations() {
+            const btn = document.getElementById('run-sim-btn');
+            const btnText = document.getElementById('run-sim-text');
+            
+            btn.disabled = true;
+            btnText.textContent = 'Calculating...';
+            
+            // Allow UI to update before blocking thread
+            setTimeout(() => {
+                const iterations = 5000;
+                const results = {};
+                INITIAL_BASE_TEAMS.forEach(t => {
+                    results[t.id] = { champ: 0, upper: 0, playoff: 0, elim: 0 };
+                });
+
+                const unplayed = state.fixtures.filter(f => f.sA === null);
+                
+                // Base stats at current moment
+                const currentStats = INITIAL_BASE_TEAMS.map(t => {
+                    const current = state.computedStandings.find(c => c.id === t.id);
+                    return {
+                        id: t.id,
+                        points: current.points,
+                        won: current.won,
+                        lost: current.lost,
+                        rating: current.rating,
+                    };
+                });
+
+                for (let i = 0; i < iterations; i++) {
+                    let simStats = currentStats.map(t => ({...t}));
+
+                    for (let match of unplayed) {
+                        let tA = simStats.find(t => t.id === match.a);
+                        let tB = simStats.find(t => t.id === match.b);
+
+                        let probA = 1 / (1 + Math.pow(10, (tB.rating - tA.rating) / 400));
+                        probA = Math.max(0.01, Math.min(0.99, probA));
+
+                        let winsA = 0, winsB = 0;
+                        while(winsA < 2 && winsB < 2) {
+                            if (Math.random() <= probA) winsA++;
+                            else winsB++;
+                        }
+
+                        tA.won += winsA;
+                        tA.lost += winsB;
+                        tB.won += winsB;
+                        tB.lost += winsA;
+
+                        if (winsA === 2) tA.points += 1;
+                        else tB.points += 1;
+                    }
+
+                    simStats.sort((a, b) => {
+                        if (b.points !== a.points) return b.points - a.points;
+                        const diffA = a.won - a.lost;
+                        const diffB = b.won - b.lost;
+                        return diffB - diffA;
+                    });
+
+                    simStats.forEach((t, index) => {
+                        const rank = index + 1;
+                        if (rank === 1) results[t.id].champ++;
+                        if (rank <= 2) results[t.id].upper++;
+                        if (rank <= 6) results[t.id].playoff++;
+                        if (rank >= 7) results[t.id].elim++;
+                    });
+                }
+
+                const finalProjections = {};
+                for(let id in results) {
+                    finalProjections[id] = {
+                        champ: ((results[id].champ / iterations) * 100).toFixed(1),
+                        upper: ((results[id].upper / iterations) * 100).toFixed(1),
+                        playoff: ((results[id].playoff / iterations) * 100).toFixed(1),
+                        elim: ((results[id].elim / iterations) * 100).toFixed(1),
+                    };
+                }
+                
+                state.projections = finalProjections;
+                
+                renderProjections();
+                lucide.createIcons();
+                
+                btn.disabled = false;
+                btnText.textContent = 'Run Simulation';
+            }, 50);
+        }
+    </script>
+</body>
+</html>
