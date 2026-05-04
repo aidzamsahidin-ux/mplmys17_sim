@@ -32,7 +32,7 @@
         <!-- Navigation Header -->
         <header class="flex flex-col md:flex-row items-center justify-between mb-10 pb-6 border-b border-gray-800 gap-4 md:gap-0">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-pink-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-pink-600 flex items-center justify-center shadow-lg shadow-teal-500/20 shrink-0">
                     <i data-lucide="trophy" class="text-white w-6 h-6"></i>
                 </div>
                 <div>
@@ -41,17 +41,20 @@
                     </h1>
                     <p class="text-xs text-gray-500 font-mono tracking-widest uppercase mt-1 flex items-center gap-2">
                         Interactive Season 17 Engine 
-                        <span id="syncMessage" class="hidden text-[10px] px-2 py-0.5 rounded border"></span>
+                        <span id="syncMessage" class="hidden text-[10px] px-2 py-0.5 rounded border shrink-0"></span>
                     </p>
                 </div>
             </div>
             
-            <div class="flex bg-gray-900 rounded-xl p-1 border border-gray-800 shadow-xl">
-                <button onclick="setActiveTab('simulator')" id="tab-simulator" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm">
+            <div class="flex bg-gray-900 rounded-xl p-1 border border-gray-800 shadow-xl overflow-x-auto custom-scrollbar shrink-0 max-w-full">
+                <button onclick="setActiveTab('simulator')" id="tab-simulator" class="flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm">
                     <i data-lucide="gamepad-2" class="w-4 h-4"></i> Live Board
                 </button>
-                <button onclick="setActiveTab('chances')" id="tab-chances" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white">
+                <button onclick="setActiveTab('chances')" id="tab-chances" class="flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white">
                     <i data-lucide="pie-chart" class="w-4 h-4"></i> Projections
+                </button>
+                <button onclick="setActiveTab('playoffs')" id="tab-playoffs" class="flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white">
+                    <i data-lucide="swords" class="w-4 h-4"></i> Playoffs
                 </button>
             </div>
         </header>
@@ -98,7 +101,7 @@
                         </h2>
                         
                         <!-- Week Filter -->
-                        <div class="relative">
+                        <div class="relative shrink-0">
                             <select id="week-filter" onchange="changeWeek(this.value)" class="appearance-none bg-gray-950 border border-gray-700 text-teal-400 font-bold text-sm py-2 pl-4 pr-10 rounded-xl focus:outline-none focus:border-teal-500 shadow-inner cursor-pointer">
                                 <option value="1">Week 1</option>
                                 <option value="2">Week 2</option>
@@ -120,16 +123,16 @@
                     
                     <div class="mt-6 flex flex-col gap-4">
                         <div class="flex justify-center flex-wrap gap-2">
-                            <button onclick="clearAllFixtures()" title="Clear all scores to TBD" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-pink-900/40 text-gray-300 hover:text-pink-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-pink-500/50">
+                            <button onclick="clearAllFixtures()" title="Clear all scores to TBD" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-pink-900/40 text-gray-300 hover:text-pink-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-pink-500/50 shrink-0">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i> Clear
                             </button>
-                            <button onclick="resetToRealData()" title="Restore real-world historical data" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-teal-900/40 text-gray-300 hover:text-teal-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-teal-500/50">
+                            <button onclick="resetToRealData()" title="Restore real-world historical data" class="flex items-center gap-2 px-4 py-2 bg-gray-800/80 hover:bg-teal-900/40 text-gray-300 hover:text-teal-400 rounded-xl text-xs font-bold transition-colors border border-gray-700 hover:border-teal-500/50 shrink-0">
                                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Default
                             </button>
-                            <button id="sync-btn" onclick="syncFromGoogleSheet()" title="Sync Live Sheet" class="flex items-center gap-2 px-4 py-2 bg-blue-900/40 hover:bg-blue-800/60 text-blue-300 hover:text-blue-200 rounded-xl text-xs font-bold transition-colors border border-blue-700/50 hover:border-blue-500 disabled:opacity-50">
+                            <button id="sync-btn" onclick="syncFromGoogleSheet()" title="Sync Live Sheet" class="flex items-center gap-2 px-4 py-2 bg-blue-900/40 hover:bg-blue-800/60 text-blue-300 hover:text-blue-200 rounded-xl text-xs font-bold transition-colors border border-blue-700/50 hover:border-blue-500 disabled:opacity-50 shrink-0">
                                 <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i> Sync Live
                             </button>
-                            <button onclick="exportToCSV()" title="Download CSV" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95">
+                            <button onclick="exportToCSV()" title="Download CSV" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 shrink-0">
                                 <i data-lucide="download" class="w-4 h-4"></i> Export CSV
                             </button>
                         </div>
@@ -148,7 +151,7 @@
                         </h2>
                         <p class="text-gray-400 mt-2 text-sm">Simulates the remainder of the season 5,000 times using current Elo ratings.</p>
                     </div>
-                    <button id="run-sim-btn" onclick="runSimulations()" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white font-black uppercase tracking-wider shadow-lg shadow-pink-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95">
+                    <button id="run-sim-btn" onclick="runSimulations()" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-pink-600 hover:from-teal-500 hover:to-pink-500 text-white font-black uppercase tracking-wider shadow-lg shadow-pink-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 shrink-0">
                         <i data-lucide="zap" class="w-5 h-5"></i>
                         <span id="run-sim-text">Run Simulation</span>
                     </button>
@@ -159,6 +162,32 @@
                         <i data-lucide="pie-chart" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
                         <p class="text-xl">Projections not calculated yet.</p>
                         <p class="text-sm mt-2">Click "Run Simulation" to generate probabilities based on current fixtures.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- View: Playoffs -->
+        <div id="view-playoffs" class="hidden animate-fade-in max-w-5xl mx-auto">
+            <div class="bg-gray-900/80 backdrop-blur-md border border-gray-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 pb-6 border-b border-gray-800/50 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center gap-3">
+                            <i data-lucide="swords" class="w-7 h-7 text-purple-400"></i> Playoffs Stage
+                        </h2>
+                        <p class="text-gray-400 mt-2 text-sm">Hybrid Elimination • Top 6 advance • Seeds 1 & 2 start in Semis.</p>
+                    </div>
+                    <button onclick="generatePlayoffs()" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-xl text-sm font-black transition-all shadow-md active:scale-95 uppercase tracking-wider shrink-0">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i> Generate Bracket
+                    </button>
+                </div>
+                
+                <div id="playoffs-container" class="space-y-6">
+                    <div class="text-center py-20 text-gray-500">
+                        <i data-lucide="swords" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                        <p class="text-xl">Playoff Bracket not generated yet.</p>
+                        <p class="text-sm mt-2">Check the Live Board to ensure the Regular Season is ready, then click "Generate Bracket".</p>
                     </div>
                 </div>
             </div>
@@ -244,6 +273,28 @@
             { label: "1 - 2", valA: 1, valB: 2 },
             { label: "0 - 2", valA: 0, valB: 2 }
         ];
+        
+        const BO5_OPTIONS = [
+            { label: "TBD", valA: null, valB: null },
+            { label: "3 - 0", valA: 3, valB: 0 },
+            { label: "3 - 1", valA: 3, valB: 1 },
+            { label: "3 - 2", valA: 3, valB: 2 },
+            { label: "2 - 3", valA: 2, valB: 3 },
+            { label: "1 - 3", valA: 1, valB: 3 },
+            { label: "0 - 3", valA: 0, valB: 3 }
+        ];
+
+        const BO7_OPTIONS = [
+            { label: "TBD", valA: null, valB: null },
+            { label: "4 - 0", valA: 4, valB: 0 },
+            { label: "4 - 1", valA: 4, valB: 1 },
+            { label: "4 - 2", valA: 4, valB: 2 },
+            { label: "4 - 3", valA: 4, valB: 3 },
+            { label: "3 - 4", valA: 3, valB: 4 },
+            { label: "2 - 4", valA: 2, valB: 4 },
+            { label: "1 - 4", valA: 1, valB: 4 },
+            { label: "0 - 4", valA: 0, valB: 4 }
+        ];
 
         const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1mB5vh5UxmxY7ejkbMLt2VKj55ow7k1q655ItKrZWhVfb_B4S7xbO8SOpqNJNN3IZ-yr7rsPrrWO2/pub?gid=1825728582&single=true&output=csv";
 
@@ -253,7 +304,10 @@
             fixtures: JSON.parse(JSON.stringify(INITIAL_FIXTURES)),
             activeWeek: 6,
             projections: null,
-            computedStandings: []
+            computedStandings: [],
+            playoffsGenerated: false,
+            playoffSeeds: {},
+            playoffMatches: []
         };
 
         // --- INITIALIZATION ---
@@ -315,6 +369,53 @@
 
             state.computedStandings = teamsState;
         }
+        
+        function computePlayoffBracket() {
+            if(!state.playoffsGenerated) return;
+            const m = state.playoffMatches;
+            
+            const getWinLose = (match) => {
+                if(match.sA === null || match.sB === null) return { w: null, l: null };
+                const req = match.format === 5 ? 3 : 4;
+                if(match.sA === req) return { w: match.tA, l: match.tB };
+                if(match.sB === req) return { w: match.tB, l: match.tA };
+                return { w: null, l: null };
+            };
+
+            const updateMatch = (match, newTa, newTb) => {
+                if(match.tA !== newTa || match.tB !== newTb) {
+                    match.tA = newTa;
+                    match.tB = newTb;
+                    match.sA = null; // reset scores if advanced teams change
+                    match.sB = null;
+                }
+            };
+
+            const res1 = getWinLose(m[0]); // Play-in Match 1 (Seed 3 v 6)
+            const res2 = getWinLose(m[1]); // Play-in Match 2 (Seed 4 v 5)
+
+            // Upper Semis
+            updateMatch(m[2], state.playoffSeeds[1], res2.w); // Seed 1 vs Winner M2
+            updateMatch(m[3], state.playoffSeeds[2], res1.w); // Seed 2 vs Winner M1
+
+            const res3 = getWinLose(m[2]);
+            const res4 = getWinLose(m[3]);
+
+            // Lower Bracket Round 1 & Upper Final
+            updateMatch(m[4], res3.l, res4.l); // LB R1: Loser M3 vs Loser M4
+            updateMatch(m[5], res3.w, res4.w); // UB Final: Winner M3 vs Winner M4
+
+            const res5 = getWinLose(m[4]);
+            const res6 = getWinLose(m[5]);
+
+            // Lower Bracket Final
+            updateMatch(m[6], res5.w, res6.l); // LB F: Winner M5 vs Loser M6
+
+            const res7 = getWinLose(m[6]);
+
+            // Grand Final
+            updateMatch(m[7], res6.w, res7.w); // GF: Winner M6 vs Winner M7
+        }
 
         // --- RENDER FUNCTIONS ---
         function renderAll() {
@@ -323,6 +424,10 @@
             renderFixtures();
             if (state.activeTab === 'chances') {
                 renderProjections();
+            }
+            if (state.playoffsGenerated) {
+                computePlayoffBracket();
+                if (state.activeTab === 'playoffs') renderPlayoffs();
             }
             lucide.createIcons();
         }
@@ -388,13 +493,13 @@
 
                 container.innerHTML += `
                     <div class="flex items-center justify-between p-4 rounded-2xl border transition-all ${tbd ? 'bg-gray-950/50 border-gray-800' : 'bg-gray-900 border-gray-700 shadow-md'} mb-3">
-                        <div class="flex-1 font-bold text-sm ${aWins ? 'text-teal-400' : tbd ? 'text-gray-300' : 'text-gray-500'}">${teamA}</div>
-                        <div class="mx-4 relative">
+                        <div class="flex-1 font-bold text-sm ${aWins ? 'text-teal-400' : tbd ? 'text-gray-300' : 'text-gray-500'} truncate" title="${teamA}">${teamA}</div>
+                        <div class="mx-2 md:mx-4 relative shrink-0">
                             <select onchange="handleScoreChange(${fixture.id}, this.value)" class="appearance-none font-black text-center text-sm py-2 px-4 rounded-xl border focus:outline-none cursor-pointer transition-colors w-24 ${selectClass}">
                                 ${optionsHtml}
                             </select>
                         </div>
-                        <div class="flex-1 text-right font-bold text-sm ${bWins ? 'text-pink-400' : tbd ? 'text-gray-300' : 'text-gray-500'}">${teamB}</div>
+                        <div class="flex-1 text-right font-bold text-sm ${bWins ? 'text-pink-400' : tbd ? 'text-gray-300' : 'text-gray-500'} truncate" title="${teamB}">${teamB}</div>
                     </div>
                 `;
             });
@@ -449,6 +554,70 @@
                 `;
             }
         }
+        
+        function renderPlayoffs() {
+            const container = document.getElementById('playoffs-container');
+            if(!state.playoffsGenerated) return;
+
+            const rounds = [
+                { title: "Round 1 (Play-Ins)", ids: ['m1', 'm2'] },
+                { title: "Upper Semifinals", ids: ['m3', 'm4'] },
+                { title: "Upper Final & Lower Round 1", ids: ['m6', 'm5'] },
+                { title: "Lower Bracket Final", ids: ['m7'] },
+                { title: "Grand Final", ids: ['m8'] }
+            ];
+
+            const getTeamName = (id) => id ? INITIAL_BASE_TEAMS.find(t => t.id === id)?.name || "TBD" : "TBD";
+
+            let html = '';
+
+            rounds.forEach(r => {
+                html += `<h3 class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4 mt-6 border-b border-gray-800 pb-2">${r.title}</h3>`;
+                html += `<div class="grid grid-cols-1 ${r.ids.length > 1 ? 'md:grid-cols-2' : 'max-w-xl mx-auto'} gap-6">`;
+                
+                r.ids.forEach(id => {
+                    const match = state.playoffMatches.find(m => m.id === id);
+                    const opts = match.format === 5 ? BO5_OPTIONS : BO7_OPTIONS;
+                    const tbd = match.sA === null;
+                    const scoreLabel = tbd ? "TBD" : `${match.sA} - ${match.sB}`;
+                    
+                    let optionsHtml = opts.map(opt => `
+                        <option value="${opt.label}" ${scoreLabel === opt.label ? 'selected' : ''} class="bg-gray-900 text-white">
+                            ${opt.label}
+                        </option>
+                    `).join('');
+
+                    const aWins = match.format === 5 ? match.sA === 3 : match.sA === 4;
+                    const bWins = match.format === 5 ? match.sB === 3 : match.sB === 4;
+
+                    html += `
+                        <div class="bg-gray-900 border ${tbd ? 'border-gray-800' : 'border-purple-900/50 shadow-lg shadow-purple-500/10'} rounded-2xl p-5 transition-all">
+                            <div class="text-[10px] text-purple-400 uppercase tracking-widest font-black mb-4 text-center flex justify-center items-center gap-2">
+                                <i data-lucide="${match.format === 7 ? 'flame' : 'swords'}" class="w-3 h-3"></i> 
+                                ${match.label} - BO${match.format}
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex-1 font-bold text-sm ${aWins ? 'text-teal-400' : (match.tA ? 'text-gray-200' : 'text-gray-600')} truncate" title="${getTeamName(match.tA)}">
+                                    ${getTeamName(match.tA)}
+                                </div>
+                                <div class="mx-2 md:mx-4 relative shrink-0">
+                                    <select onchange="handlePlayoffScoreChange('${match.id}', this.value)" class="appearance-none font-black text-center text-sm py-2 px-3 rounded-xl border focus:outline-none cursor-pointer transition-colors w-20 ${tbd ? 'bg-gray-800/50 text-gray-400 border-gray-700' : 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-white border-purple-500/50'}">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                                <div class="flex-1 text-right font-bold text-sm ${bWins ? 'text-pink-400' : (match.tB ? 'text-gray-200' : 'text-gray-600')} truncate" title="${getTeamName(match.tB)}">
+                                    ${getTeamName(match.tB)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
 
         // --- INTERACTION LOGIC ---
         function setActiveTab(tab) {
@@ -457,18 +626,26 @@
             // Toggle Views
             document.getElementById('view-simulator').classList.toggle('hidden', tab !== 'simulator');
             document.getElementById('view-chances').classList.toggle('hidden', tab !== 'chances');
+            document.getElementById('view-playoffs').classList.toggle('hidden', tab !== 'playoffs');
             
             // Toggle Tab styling
             const btnSim = document.getElementById('tab-simulator');
             const btnChances = document.getElementById('tab-chances');
+            const btnPlayoffs = document.getElementById('tab-playoffs');
+            
+            const inactiveClass = "flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white";
+            btnSim.className = inactiveClass;
+            btnChances.className = inactiveClass;
+            btnPlayoffs.className = inactiveClass;
             
             if (tab === 'simulator') {
-                btnSim.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm";
-                btnChances.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white";
-            } else {
-                btnChances.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-pink-400 shadow-sm";
-                btnSim.className = "flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500 hover:text-white";
-                renderProjections(); // Ensure it renders when switched
+                btnSim.className = "flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-teal-400 shadow-sm";
+            } else if (tab === 'chances') {
+                btnChances.className = "flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-pink-400 shadow-sm";
+                renderProjections();
+            } else if (tab === 'playoffs') {
+                btnPlayoffs.className = "flex items-center shrink-0 gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all bg-gray-800 text-purple-400 shadow-sm";
+                renderPlayoffs();
             }
         }
 
@@ -484,8 +661,20 @@
             if (fixture) {
                 fixture.sA = opt.valA;
                 fixture.sB = opt.valB;
-                renderAll();
+                renderAll(); // Automatically cascades to playoffs if generated
             }
+        }
+        
+        function handlePlayoffScoreChange(id, scoreStr) {
+            const match = state.playoffMatches.find(m => m.id === id);
+            const opts = match.format === 5 ? BO5_OPTIONS : BO7_OPTIONS;
+            const opt = opts.find(o => o.label === scoreStr);
+            
+            match.sA = opt.valA;
+            match.sB = opt.valB;
+            
+            computePlayoffBracket();
+            renderPlayoffs();
         }
 
         function clearAllFixtures() {
@@ -499,6 +688,37 @@
         function resetToRealData() {
             state.fixtures = JSON.parse(JSON.stringify(INITIAL_FIXTURES));
             renderAll();
+        }
+
+        function generatePlayoffs() {
+            computeStandings();
+            
+            const top6 = state.computedStandings.slice(0, 6);
+            if(top6.length < 6) return;
+            
+            state.playoffSeeds = {
+                1: top6[0].id,
+                2: top6[1].id,
+                3: top6[2].id,
+                4: top6[3].id,
+                5: top6[4].id,
+                6: top6[5].id
+            };
+
+            state.playoffMatches = [
+                { id: 'm1', label: 'Play-in (Seed 3 vs 6)', tA: state.playoffSeeds[3], tB: state.playoffSeeds[6], sA: null, sB: null, format: 5 },
+                { id: 'm2', label: 'Play-in (Seed 4 vs 5)', tA: state.playoffSeeds[4], tB: state.playoffSeeds[5], sA: null, sB: null, format: 5 },
+                { id: 'm3', label: 'UB Semifinal 1', tA: state.playoffSeeds[1], tB: null, sA: null, sB: null, format: 5 },
+                { id: 'm4', label: 'UB Semifinal 2', tA: state.playoffSeeds[2], tB: null, sA: null, sB: null, format: 5 },
+                { id: 'm5', label: 'LB Round 1', tA: null, tB: null, sA: null, sB: null, format: 5 },
+                { id: 'm6', label: 'UB Final', tA: null, tB: null, sA: null, sB: null, format: 5 },
+                { id: 'm7', label: 'LB Final', tA: null, tB: null, sA: null, sB: null, format: 7 },
+                { id: 'm8', label: 'Grand Final', tA: null, tB: null, sA: null, sB: null, format: 7 }
+            ];
+            
+            state.playoffsGenerated = true;
+            computePlayoffBracket();
+            renderPlayoffs();
         }
 
         function exportToCSV() {
@@ -531,7 +751,7 @@
         function showSyncMessage(text, isError = false) {
             const msgEl = document.getElementById('syncMessage');
             msgEl.textContent = text;
-            msgEl.className = `text-[10px] px-2 py-0.5 rounded border ${isError ? 'bg-red-500/10 text-red-400 border-red-500/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`;
+            msgEl.className = `text-[10px] px-2 py-0.5 rounded border shrink-0 ${isError ? 'bg-red-500/10 text-red-400 border-red-500/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`;
             msgEl.classList.remove('hidden');
             
             if (text !== "Fetching...") {
@@ -550,8 +770,6 @@
             try {
                 let csvText = "";
                 
-                // 1. Try Direct Fetch First
-                // I have removed the specific headers that block local requests and added a cache buster.
                 const cacheBuster = `&_nocache=${new Date().getTime()}`;
                 const directUrl = GOOGLE_SHEET_CSV_URL + cacheBuster;
                 
@@ -562,8 +780,6 @@
                 } catch (directError) {
                     console.warn("Direct fetch blocked (usually due to CORS in a local file). Switching to fallback proxy...", directError);
                     
-                    // 2. Fallback Fetch using CORS proxy
-                    // This guarantees that opening the file locally without a server still successfully pulls the data.
                     const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
                     const proxyResponse = await fetch(proxyUrl, { cache: 'no-store' });
                     
@@ -571,7 +787,6 @@
                     csvText = await proxyResponse.text();
                 }
 
-                // 3. Process the Data
                 const lines = csvText.split(/\r?\n/);
                 
                 lines.forEach((line, index) => {
@@ -616,7 +831,6 @@
             btn.disabled = true;
             btnText.textContent = 'Calculating...';
             
-            // Allow UI to update before blocking thread
             setTimeout(() => {
                 const iterations = 5000;
                 const results = {};
@@ -626,7 +840,6 @@
 
                 const unplayed = state.fixtures.filter(f => f.sA === null);
                 
-                // Base stats at current moment
                 const currentStats = INITIAL_BASE_TEAMS.map(t => {
                     const current = state.computedStandings.find(c => c.id === t.id);
                     return {
